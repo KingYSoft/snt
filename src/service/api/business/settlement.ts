@@ -204,6 +204,8 @@ export interface SettlementTransactionQueryParams {
   maxResultCount: number;
   dateStart?: string;
   dateEnd?: string;
+  /** 日期区间筛选字段，默认 ah_invoicedate，可选 taxInvoiceDate */
+  dateField?: string;
   keywordField?: keyof SettlementTransactionRecord | string;
   keywordValue?: string;
   ledger?: string;
@@ -503,10 +505,10 @@ function buildBillingFilters(params: SettlementTransactionQueryParams): Array<{
     end?: string;
   }> = [];
 
-  // Date range filter - use ah_invoicedate
+  // Date range filter - default ah_invoicedate, optional taxInvoiceDate
   if (params.dateStart || params.dateEnd) {
     filters.push({
-      key: 'ah_invoicedate',
+      key: params.dateField || 'ah_invoicedate',
       op: 'between',
       val: '',
       start: params.dateStart || '',
@@ -650,8 +652,8 @@ function mapBillingRecordToTransaction(item: any): SettlementTransactionRecord {
     tran_type: item.ah_transactiontype || '',
     job_invoice_number: jobInvoiceNumber,
     transaction_num: item.ah_transactionnum || '',
-    tax_invoice_no: item.taxInvoiceNo || item.tax_invoice_no || item.ah_transactionnum || '',
-    tax_invoice_date: formatDateToYYYYMMDD(item.taxInvoiceDate || item.tax_invoice_date || item.ah_invoicedate),
+    tax_invoice_no: item.taxInvoiceNo || '',
+    tax_invoice_date: formatDateToYYYYMMDD(item.taxInvoiceDate),
     creditor_debtor: creditorDebtorCode,
     creditor_debtor_full_name: creditorDebtorName,
     invoice_description: item.ah_desc || '',

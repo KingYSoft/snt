@@ -66,7 +66,8 @@ const exportLoading = ref(false);
 
 const field1KeyOptions = computed(() => [
   { label: t('page.settlement.matchTransactions.etd'), value: 'etd' },
-  { label: t('page.settlement.matchTransactions.paymentDate'), value: 'payment_date' }
+  { label: t('page.settlement.matchTransactions.paymentDate'), value: 'payment_date' },
+  { label: t('page.settlement.matchTransactions.taxInvoiceDate'), value: 'tax_invoice_date' }
 ]);
 const field2KeyOptions = computed(() => [
   { label: t('page.settlement.matchTransactions.jobNumber'), value: 'job_number' },
@@ -194,6 +195,10 @@ function buildQueryParams(override?: { SkipCount?: number; MaxResultCount?: numb
   if (f.field1.key === 'payment_date') {
     if (f.field1.start) q.PaymentDateStart = f.field1.start;
     if (f.field1.end) q.PaymentDateEnd = f.field1.end;
+  }
+  if (f.field1.key === 'tax_invoice_date') {
+    if (f.field1.start) q.TaxInvoiceDateStart = f.field1.start;
+    if (f.field1.end) q.TaxInvoiceDateEnd = f.field1.end;
   }
   return q;
 }
@@ -364,7 +369,7 @@ getData();
       <NGrid :cols="24" :x-gap="12" :y-gap="12">
         <NGi :span="8">
           <div class="flex items-center gap-8px">
-            <NSelect v-model:value="filters.field1.key" :options="field1KeyOptions" class="w-140px shrink-0" />
+            <NSelect v-model:value="filters.field1.key" :options="field1KeyOptions" class="w-150px shrink-0" />
             <NDatePicker
               v-model:formatted-value="filters.field1.start"
               type="date"

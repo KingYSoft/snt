@@ -163,6 +163,10 @@ const field1Options = computed<SelectOption[]>(() => [
   {
     label: t('page.settlement.transactions.invoiceDate'),
     value: 'ah_invoicedate'
+  },
+  {
+    label: t('page.settlement.matchTransactions.taxInvoiceDate'),
+    value: 'taxInvoiceDate'
   }
 ]);
 
@@ -212,6 +216,7 @@ function buildParams(override?: Partial<SettlementTransactionQueryParams>): Sett
     maxResultCount: pageSizeRef.value,
     dateStart: filters.field1.start || undefined,
     dateEnd: filters.field1.end || undefined,
+    dateField: filters.field1.key,
     keywordField: filters.field2.key,
     keywordValue: filters.field2.value,
     ledger: filters.ledger,
@@ -417,7 +422,7 @@ function getRowProps(row: SettlementTransactionRecord) {
       <NGrid :cols="24" :x-gap="12" :y-gap="12">
         <NGi :span="8">
           <div class="flex items-center gap-8px">
-            <NSelect v-model:value="filters.field1.key" :options="field1Options" class="w-120px shrink-0" />
+            <NSelect v-model:value="filters.field1.key" :options="field1Options" class="w-150px shrink-0" />
             <NDatePicker
               v-model:formatted-value="filters.field1.start"
               type="date"
