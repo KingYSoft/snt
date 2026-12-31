@@ -48,7 +48,7 @@ function shipmentRowKey(row: ShipmentListItem) {
   return `__shipment_${String(row.js_pk ?? '')}_${String(row.js_uniqueconsignref ?? '')}`.replace(/_{2,}/g, '_');
 }
 
-// --- ETD date range（与应收应付一致：起止两个日期；默认当年 3.1–3.31） ---
+// --- 日期区间（按日期类型筛选 ETD 或税务发票日期；默认当年 3.1–3.31） ---
 function formatDate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -56,7 +56,7 @@ function formatDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function defaultEtdDates() {
+function defaultDateRange() {
   const year = new Date().getFullYear();
   return {
     start: formatDate(new Date(year, 2, 1)),
@@ -64,8 +64,13 @@ function defaultEtdDates() {
   };
 }
 
-const etdStart = ref<string | null>(defaultEtdDates().start);
-const etdEnd = ref<string | null>(defaultEtdDates().end);
+const dateFieldKey = ref('js_e_dep');
+const dateFieldOptions = [
+  { label: () => $t('page.business.shipment.table.etd'), value: 'js_e_dep' },
+  { label: () => $t('page.settlement.matchTransactions.taxInvoiceDate'), value: 'taxInvoiceDate' }
+];
+const dateStart = ref<string | null>(defaultDateRange().start);
+const dateEnd = ref<string | null>(defaultDateRange().end);
 
 // --- Search state ---
 const searchKey = ref('js_uniqueconsignref');
@@ -123,10 +128,10 @@ const pageSizeRef = ref(20);
 
 function buildFilters() {
   const filters: Array<any> = [];
-  const start = String(etdStart.value ?? '').trim();
-  const end = String(etdEnd.value ?? '').trim();
+  const start = String(dateStart.value ?? '').trim();
+  const end = String(dateEnd.value ?? '').trim();
   if (start && end) {
-    filters.push({ key: 'js_e_dep', op: 'between', val: '', start, end });
+    filters.push({ key: dateFieldKey.value, op: 'between', val: '', start, end });
   }
   if (searchVal.value) {
     filters.push({
@@ -216,9 +221,10 @@ function handleSearch() {
 function handleReset() {
   searchVal.value = '';
   searchOp.value = 'Contain';
-  const dates = defaultEtdDates();
-  etdStart.value = dates.start;
-  etdEnd.value = dates.end;
+  dateFieldKey.value = 'js_e_dep';
+  const dates = defaultDateRange();
+  dateStart.value = dates.start;
+  dateEnd.value = dates.end;
   checkedRowKeys.value = [];
   selectedRowsById.value = new Map();
   getDataByPage(1);
@@ -371,9 +377,9 @@ async function handleBatchExport() {
     <NCard :bordered="false" class="flex-shrink-0">
       <NSpace align="center" :wrap="false">
         <div class="flex items-center gap-8px">
-          <span class="shrink-0 text-14px">{{ $t('page.business.shipment.table.etd') }}</span>
+          <NSelect v-model:value="dateFieldKey" :options="dateFieldOptions" class="w-150px shrink-0" />
           <NDatePicker
-            v-model:formatted-value="etdStart"
+            v-model:formatted-value="dateStart"
             type="date"
             value-format="yyyy-MM-dd"
             clearable
@@ -381,7 +387,7 @@ async function handleBatchExport() {
           />
           <span class="text-14px text-#999">-</span>
           <NDatePicker
-            v-model:formatted-value="etdEnd"
+            v-model:formatted-value="dateEnd"
             type="date"
             value-format="yyyy-MM-dd"
             clearable

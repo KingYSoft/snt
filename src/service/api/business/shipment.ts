@@ -341,6 +341,8 @@ export interface ShipmentListItem {
   js_a_rcv?: string | null;
   js_rl_nkorigin?: string;
   js_e_dep?: string | null;
+  /** 税务发票日期 */
+  taxInvoiceDate?: string | null;
   js_rl_nkdestination?: string;
   js_e_arv?: string | null;
   js_clientrequestedeta?: string | null;

@@ -76,6 +76,14 @@ export function getShipmentColumns(
       }
     },
     {
+      title: $t('page.settlement.matchTransactions.taxInvoiceDate'),
+      key: 'taxInvoiceDate',
+      align: 'left',
+      minWidth: 120,
+      ellipsis: { tooltip: true },
+      render: (row: ShipmentListItem) => (row.taxInvoiceDate ? String(row.taxInvoiceDate).split('T')[0] : '-')
+    },
+    {
       title: $t('page.business.shipment.table.consolNo'),
       key: 'js_consolreference',
       align: 'left',

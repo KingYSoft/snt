@@ -48,6 +48,8 @@ export interface MatchTransactionQueryParams {
   EtdEnd?: string;
   PaymentDateStart?: string;
   PaymentDateEnd?: string;
+  TaxInvoiceDateStart?: string;
+  TaxInvoiceDateEnd?: string;
   SettleCompany?: string;
   Currency?: string;
   WriteOffBank?: string;
@@ -230,7 +232,7 @@ function toDateOnly(value: unknown): string {
 export function mapMatchTransactionItem(raw: Record<string, any>): Partial<MatchTransactionRecord> {
   if (!raw || typeof raw !== 'object') return {};
   const paymentDate = toDateOnly(raw.paymentDate ?? raw.ap_matchdate);
-  const taxInvoiceDate = toDateOnly(raw.taxInvoiceDate ?? raw.tax_invoice_date);
+  const taxInvoiceDate = toDateOnly(raw.taxInvoiceDate);
   return {
     pk: raw.pk ?? raw.ap_pk ?? '',
     jobNumber: raw.jobNumber ?? raw.job_number ?? raw.ah_jobnumber ?? '',
@@ -242,7 +244,7 @@ export function mapMatchTransactionItem(raw: Record<string, any>): Partial<Match
     settledAmount: Number(raw.settledAmount ?? raw.ap_amount) || 0,
     paymentDate,
     description: raw.description ?? raw.ap_reason ?? '',
-    taxInvoiceNo: raw.taxInvoiceNo ?? raw.tax_invoice_no ?? '',
+    taxInvoiceNo: raw.taxInvoiceNo ?? '',
     taxInvoiceDate,
     consolNo: raw.consolNo ?? raw.consol_no ?? raw.consolNumber ?? '',
     settleCompanyName: raw.settleCompanyName ?? raw.settle_company_name ?? raw.companyName ?? '',

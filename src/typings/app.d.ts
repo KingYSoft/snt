@@ -1462,6 +1462,7 @@ declare namespace App {
             writeOffBank: string;
             writeOffUser: string;
             canceled: string;
+            canceledFilter: string;
             print: string;
             export: string;
             moreFilters: string;
